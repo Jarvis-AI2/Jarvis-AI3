@@ -1,51 +1,70 @@
 
-const express = require("express");
-const path = require("path");
-const OpenAI = require("openai");
+const statusText = document.getElementById("status");
+const reply = document.getElementById("reply");
+const message = document.getElementById("message");
 
-const app = express();
+async function askJarvis() {
+  const question = message.value.trim();
 
-app.use(express.json());
+  if (!question) {
+    reply.textContent = "Please enter a message.";
+    return;
+  }
 
-app.use(express.static(__dirname));
+  statusText.textContent = "PROCESSING...";
+  reply.textContent = "Jarvis is thinking...";
 
-const ai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY
-});
-
-app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "index.html"));
-});
-
-app.post("/api/chat", async (req, res) => {
   try {
-    const question = req.body.message;
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ message: question })
+    });
 
-    if (!question) {
-      return res.status(400).json({
-        error: "Question required"
-      });
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Server error");
     }
 
-    const result = await ai.responses.create({
-      model: "gpt-6",
-      input: question
-    });
+    reply.textContent = data.reply || "No reply received.";
 
-    res.json({
-      reply: result.output_text
-    });
+    speak(reply.textContent);
 
   } catch (error) {
-    console.error(error);
-    res.status(500).json({
-      error: "Jarvis Brain error"
-    });
+    reply.textContent = "Error: " + error.message;
+  } finally {
+    statusText.textContent = "SYSTEM READY";
   }
-});
+}
 
-const PORT = process.env.PORT || 3000;
+function speak(text) {
+  if (!window.speechSynthesis) return;
 
-app.listen(PORT, "0.0.0.0", () => {
-  console.log("Jarvis is running!");
-});
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "en-IN";
+  window.speechSynthesis.speak(speech);
+}
+
+function startVoice() {
+  const Recognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!Recognition) {
+    reply.textContent = "Voice not supported.";
+    return;
+  }
+
+  const recognition = new Recognition();
+  recognition.lang = "en-IN";
+
+  recognition.onresult = (event) => {
+    message.value = event.results[0][0].transcript;
+    askJarvis();
+  };
+
+  recognition.start();
+}
