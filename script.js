@@ -1,63 +1,51 @@
 
-const statusText = document.getElementById("status");
-const reply = document.getElementById("reply");
-const message = document.getElementById("message");
+const express = require("express");
+const path = require("path");
+const OpenAI = require("openai");
 
-function startVoice() {
-  const SpeechRecognition =
-    window.SpeechRecognition || window.webkitSpeechRecognition;
+const app = express();
 
-  if (!SpeechRecognition) {
-    reply.textContent = "Voice recognition is not supported.";
-    return;
-  }
+app.use(express.json());
 
-  const recognition = new SpeechRecognition();
-  recognition.lang = "en-IN";
-  recognition.onstart = () => statusText.textContent = "LISTENING...";
-  recognition.onresult = (event) => {
-    message.value = event.results[0][0].transcript;
-    askJarvis();
-  };
-  recognition.onerror = () => statusText.textContent = "VOICE ERROR";
-  recognition.onend = () => statusText.textContent = "SYSTEM READY";
-  recognition.start();
-}
+app.use(express.static(__dirname));
 
-async function askJarvis() {
-  const question = message.value.trim();
+const ai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY
+});
 
-  if (!question) {
-    reply.textContent = "Please enter a question.";
-    return;
-  }
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "index.html"));
+});
 
-  reply.textContent = "Jarvis is thinking...";
-  statusText.textContent = "PROCESSING...";
-
+app.post("/api/chat", async (req, res) => {
   try {
-    const response = await fetch("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: question })
+    const question = req.body.message;
+
+    if (!question) {
+      return res.status(400).json({
+        error: "Question required"
+      });
+    }
+
+    const result = await ai.responses.create({
+      model: "gpt-6",
+      input: question
     });
 
-    if (!response.ok) throw new Error("AI server not connected");
+    res.json({
+      reply: result.output_text
+    });
 
-    const data = await response.json();
-    reply.textContent = data.reply || "No response received.";
-    speak(data.reply || "No response received.");
   } catch (error) {
-    reply.textContent = "Jarvis Brain is not connected yet.";
+    console.error(error);
+    res.status(500).json({
+      error: "Jarvis Brain error"
+    });
   }
+});
 
-  statusText.textContent = "SYSTEM READY";
-}
+const PORT = process.env.PORT || 3000;
 
-function speak(text) {
-  if (!("speechSynthesis" in window)) return;
-
-  const speech = new SpeechSynthesisUtterance(text);
-  speech.lang = "en-IN";
-  window.speechSynthesis.speak(speech);
-}
+app.listen(PORT, "0.0.0.0", () => {
+  console.log("Jarvis is running!");
+});
