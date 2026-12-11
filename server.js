@@ -1,5 +1,3 @@
-
-
 const express = require("express");
 const path = require("path");
 const OpenAI = require("openai");
@@ -26,8 +24,8 @@ app.post("/api/chat", async (req, res) => {
     }
 
     const result = await ai.responses.create({
-      model: "gpt-6.2-sol",
-      instructions: "You are Jarvis, a helpful and intelligent personal assistant. Answer clearly in the user's language.",
+      model: "gpt-6",
+      instructions: "You are Jarvis, a helpful personal assistant. Answer clearly in the user's language.",
       input: question
     });
 
@@ -40,7 +38,6 @@ app.post("/api/chat", async (req, res) => {
 
 const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
-  app.listen(PORT, "0.0.0.0", () => {
+app.listen(PORT, "0.0.0.0", () => {
+  console.log("Jarvis is running!");
 });
-
