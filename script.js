@@ -1,17 +1,17 @@
 
-const statusText = document.getElementById("status");
-const reply = document.getElementById("reply");
-const message = document.getElementById("message");
+window.askJarvis = async function () {
+  const message = document.getElementById("message");
+  const reply = document.getElementById("reply");
+  const status = document.getElementById("status");
 
-async function askJarvis() {
   const question = message.value.trim();
 
   if (!question) {
-    reply.textContent = "Please enter a message.";
+    reply.textContent = "Please type a message!";
     return;
   }
 
-  statusText.textContent = "PROCESSING...";
+  status.textContent = "PROCESSING...";
   reply.textContent = "Jarvis is thinking...";
 
   try {
@@ -26,32 +26,25 @@ async function askJarvis() {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || "Server error");
+      throw new Error(data.error || data.reply || "Server error");
     }
 
-    reply.textContent = data.reply || "No reply received.";
-
-    speak(reply.textContent);
+    reply.textContent = data.reply || "No answer received.";
 
   } catch (error) {
-    reply.textContent = "Error: " + error.message;
-  } finally {
-    statusText.textContent = "SYSTEM READY";
+    reply.textContent = "ERROR: " + error.message;
   }
-}
 
-function speak(text) {
-  if (!window.speechSynthesis) return;
+  status.textContent = "SYSTEM READY";
+};
 
-  const speech = new SpeechSynthesisUtterance(text);
-  speech.lang = "en-IN";
-  window.speechSynthesis.speak(speech);
-}
-
-function startVoice() {
+window.startVoice = function () {
   const Recognition =
     window.SpeechRecognition ||
     window.webkitSpeechRecognition;
+
+  const reply = document.getElementById("reply");
+  const message = document.getElementById("message");
 
   if (!Recognition) {
     reply.textContent = "Voice not supported.";
@@ -63,8 +56,8 @@ function startVoice() {
 
   recognition.onresult = (event) => {
     message.value = event.results[0][0].transcript;
-    askJarvis();
+    window.askJarvis();
   };
 
   recognition.start();
-}
+};
