@@ -1,0 +1,14 @@
+
+{
+  "name": "jarvis-ai",
+  "version": "1.0.0",
+  "description": "Jarvis AI Personal Assistant",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "openai": "^5.12.2"
+  }
+}
