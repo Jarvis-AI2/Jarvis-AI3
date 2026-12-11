@@ -1,0 +1,23 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS AI</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+  <div class="core">J</div>
+  <h1>JARVIS AI</h1>
+  <p>Your Personal AI Assistant</p>
+  <div id="status">SYSTEM READY</div>
+  <div id="reply">Hello! I am Jarvis. How can I help you?</div>
+  <input id="message" placeholder="Ask Jarvis anything...">
+  <button onclick="askJarvis()">SEND</button>
+  <button onclick="startVoice()">🎙 VOICE</button>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
