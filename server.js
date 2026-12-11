@@ -19,7 +19,7 @@ app.post("/api/chat", async (req, res) => {
     }
 
     const result = await ai.responses.create({
-      model: "gpt-6",
+      model: "gpt-6.2-sol",
       instructions: "You are Jarvis, a smart, helpful personal AI assistant. Answer clearly in the user's language. Explain trading risks and never guarantee profits.",
       input: question
     });
