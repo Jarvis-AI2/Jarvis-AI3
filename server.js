@@ -14,11 +14,11 @@ app.get("/", (req, res) => {
 app.post("/api/chat", async (req, res) => {
   try {
     const question = req.body.message;
-    const apiKey = process.env.GEMINI_API_KEY;
+    const apiKey = process.env.OPENROUTER_API_KEY;
 
     if (!apiKey) {
       return res.status(500).json({
-        reply: "Gemini API Key is missing."
+        reply: "OpenRouter API Key missing."
       });
     }
 
@@ -29,19 +29,25 @@ app.post("/api/chat", async (req, res) => {
     }
 
     const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+      "https://openrouter.ai/api/v1/chat/completions",
       {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey
+          "Authorization": `Bearer ${apiKey}`,
+          "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          contents: [{
-            parts: [{
-              text: "You are Jarvis, a helpful personal AI assistant. Reply in the same language as the user.\n\n" + question
-            }]
-          }]
+          model: "openrouter/free",
+          messages: [
+            {
+              role: "system",
+              content: "You are Jarvis, a helpful personal assistant. Reply in the same language as the user."
+            },
+            {
+              role: "user",
+              content: question
+            }
+          ]
         })
       }
     );
@@ -49,18 +55,15 @@ app.post("/api/chat", async (req, res) => {
     const data = await response.json();
 
     if (!response.ok) {
-      console.error("GEMINI ERROR:", data);
+      console.error("OPENROUTER ERROR:", data);
       return res.status(response.status).json({
-        reply: data.error?.message || "Gemini API error"
+        reply: data.error?.message || "OpenRouter API error"
       });
     }
 
-    const answer =
-      data.candidates?.[0]?.content?.parts
-        ?.map(part => part.text || "")
-        .join("") || "No response received.";
-
-    res.json({ reply: answer });
+    res.json({
+      reply: data.choices?.[0]?.message?.content || "No answer received."
+    });
 
   } catch (error) {
     console.error("JARVIS ERROR:", error.message);
@@ -74,5 +77,5 @@ app.post("/api/chat", async (req, res) => {
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, "0.0.0.0", () => {
-  console.log("Jarvis Gemini Brain is running!");
+  console.log("Jarvis OpenRouter Brain is running!");
 });
