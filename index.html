@@ -8,236 +8,334 @@
 
 <style>
 *{box-sizing:border-box}
+
 body{
  margin:0;
- background:#050b16;
+ padding:20px 12px;
+ background:#061020;
  color:#00eaff;
  font-family:Arial,sans-serif;
  text-align:center;
- padding:20px 12px;
 }
+
 h1{
- font-size:34px;
+ font-size:36px;
  letter-spacing:6px;
  text-shadow:0 0 15px #00eaff;
 }
+
 #status{
- color:#8aaab9;
- margin:15px;
+ margin:20px;
+ color:#9bb8c8;
 }
+
 #orb{
- width:125px;
- height:125px;
+ width:120px;
+ height:120px;
+ margin:25px auto;
  border:3px solid #00eaff;
  border-radius:50%;
- margin:25px auto;
- box-shadow:0 0 25px #00eaff,inset 0 0 25px #00eaff;
- animation:pulse 2s infinite;
+ box-shadow:0 0 25px #00eaff,
+ inset 0 0 25px #00eaff;
 }
-@keyframes pulse{
- 50%{box-shadow:0 0 45px #00eaff,inset 0 0 35px #00eaff}
-}
+
 #chat{
- height:43vh;
- overflow-y:auto;
- max-width:600px;
+ height:45vh;
+ min-height:250px;
+ max-width:650px;
  margin:20px auto;
  padding:12px;
+ overflow-y:auto;
  border:1px solid #087c99;
- border-radius:12px;
+ border-radius:14px;
  text-align:left;
 }
+
 .message{
- padding:12px;
+ padding:13px;
  margin:10px 0;
- border-radius:9px;
+ border-radius:10px;
  overflow-wrap:anywhere;
+ line-height:1.5;
 }
-.user{background:#12344a;color:white}
-.bot{background:#102b32;color:#00eaff}
-input{
- width:68%;
- padding:14px;
- border-radius:8px;
- border:1px solid #00eaff;
- background:#102033;
+
+.user{
+ background:#12344a;
  color:white;
 }
+
+.bot{
+ background:#102b32;
+ color:#00eaff;
+}
+
+input{
+ width:68%;
+ max-width:450px;
+ padding:15px;
+ border:1px solid #00eaff;
+ border-radius:9px;
+ background:#102033;
+ color:white;
+ font-size:16px;
+}
+
 button{
- padding:13px 17px;
- margin:5px;
+ padding:15px 20px;
+ margin:7px;
  border:0;
- border-radius:8px;
+ border-radius:9px;
  background:#00cde8;
  color:#00121c;
+ font-size:16px;
  font-weight:bold;
 }
-button:active{transform:scale(.96)}
+
+button:active{
+ transform:scale(.96);
+}
 </style>
 </head>
 
 <body>
 
-<h1>JARVIS</h1>
+<h1>JARVIS AI</h1>
+
 <div id="status">SYSTEM ONLINE</div>
+
 <div id="orb"></div>
 
 <div id="chat">
  <div class="message bot">
-  Jarvis online. Hello Boss! How can I help you?
+ Jarvis online. Hello Boss! How can I help you?
  </div>
 </div>
 
-<input id="userInput" placeholder="Ask Jarvis anything...">
+<input
+ id="userInput"
+ type="text"
+ placeholder="Ask Jarvis anything..."
+>
+
 <button onclick="sendMessage()">SEND</button>
 <button onclick="startVoice()">VOICE</button>
 
 <script>
-const chat=document.getElementById("chat");
-const input=document.getElementById("userInput");
-const statusText=document.getElementById("status");
 
-let busy=false;
-let recognition=null;
+const chat = document.getElementById("chat");
+const input = document.getElementById("userInput");
+const statusText = document.getElementById("status");
+
+let busy = false;
+
+// DISPLAY MESSAGES
 
 function addMessage(text,type){
- const div=document.createElement("div");
- div.className="message "+type;
- div.textContent=text;
+
+ const div = document.createElement("div");
+
+ div.className = "message " + type;
+
+ div.textContent = text;
+
  chat.appendChild(div);
- chat.scrollTop=chat.scrollHeight;
+
+ chat.scrollTop = chat.scrollHeight;
 }
 
-function speak(text){
- if(!text || !("speechSynthesis" in window)) return;
+// HINDI + ENGLISH VOICE
 
- speechSynthesis.cancel();
+function jarvisSpeak(text){
 
- const speech=new SpeechSynthesisUtterance(text);
- const hindi=/[\u0900-\u097F]/.test(text);
+ if(!text) return;
 
- speech.lang=hindi?"hi-IN":"en-IN";
- speech.rate=1;
- speech.pitch=1;
- speech.volume=1;
+ if(!("speechSynthesis" in window)){
+   statusText.textContent = "VOICE NOT SUPPORTED";
+   return;
+ }
 
- const voices=speechSynthesis.getVoices();
+ window.speechSynthesis.cancel();
 
- let selected=voices.find(v=>
-   hindi
-   ?v.lang.toLowerCase().startsWith("hi")
-   :v.lang.toLowerCase().startsWith("en-in")
+ const speech = new SpeechSynthesisUtterance(text);
+
+ const isHindi = /[\u0900-\u097F]/.test(text);
+
+ speech.lang = isHindi ? "hi-IN" : "en-IN";
+
+ speech.rate = 1;
+ speech.pitch = 1;
+ speech.volume = 1;
+
+ const voices = speechSynthesis.getVoices();
+
+ let selectedVoice = voices.find(v =>
+   isHindi
+   ? v.lang.toLowerCase().startsWith("hi")
+   : v.lang.toLowerCase().startsWith("en-in")
  );
 
- if(!selected){
-   selected=voices.find(v=>
-     v.lang.toLowerCase().startsWith(hindi?"hi":"en")
+ if(!selectedVoice){
+   selectedVoice = voices.find(v =>
+     v.lang.toLowerCase().startsWith(isHindi ? "hi" : "en")
    );
  }
 
- if(selected) speech.voice=selected;
+ if(selectedVoice){
+   speech.voice = selectedVoice;
+ }
 
- speech.onstart=()=>statusText.textContent="JARVIS SPEAKING...";
- speech.onend=()=>statusText.textContent="SYSTEM ONLINE";
+ speech.onstart = () => {
+   statusText.textContent = "JARVIS SPEAKING...";
+ };
+
+ speech.onend = () => {
+   statusText.textContent = "SYSTEM ONLINE";
+ };
+
+ speech.onerror = () => {
+   statusText.textContent = "VOICE PLAYBACK ERROR";
+ };
 
  speechSynthesis.speak(speech);
 }
 
-async function sendMessage(){
- const message=input.value.trim();
+// SEND MESSAGE TO SERVER
 
- if(!message || busy)return;
+async function sendMessage(){
+
+ const message = input.value.trim();
+
+ if(!message || busy) return;
 
  addMessage(message,"user");
- input.value="";
- busy=true;
- statusText.textContent="JARVIS THINKING...";
+
+ input.value = "";
+
+ busy = true;
+
+ statusText.textContent = "JARVIS THINKING...";
 
  try{
-   const response=await fetch("/api/chat",{
-     method:"POST",
-     headers:{
-       "Content-Type":"application/json"
+
+   const response = await fetch("/api/chat", {
+     method: "POST",
+
+     headers: {
+       "Content-Type": "application/json"
      },
-     body:JSON.stringify({message:message})
+
+     body: JSON.stringify({
+       message: message
+     })
    });
 
-   const data=await response.json();
+   const data = await response.json();
 
    if(!response.ok){
-     throw new Error(data.reply || "Server Error");
+     throw new Error(data.reply || "Server error: " + response.status);
    }
 
-   const reply=data.reply || "Sorry Boss, no answer received.";
+   const reply = data.reply || "Sorry Boss, no answer received.";
 
    addMessage(reply,"bot");
-   speak(reply);
+
+   // SPEAK AI ANSWER
+   jarvisSpeak(reply);
 
  }catch(error){
-   addMessage("Error: "+error.message,"bot");
-   statusText.textContent="CONNECTION ERROR";
+
+   addMessage("Connection Error: " + error.message,"bot");
+
+   statusText.textContent = "CONNECTION ERROR";
+
  }finally{
-   busy=false;
+
+   busy = false;
+
  }
+
 }
 
-input.addEventListener("keydown",e=>{
- if(e.key==="Enter")sendMessage();
+// ENTER KEY
+
+input.addEventListener("keydown",function(event){
+
+ if(event.key === "Enter"){
+   sendMessage();
+ }
+
 });
 
-const SpeechRecognitionAPI=
+// VOICE INPUT
+
+const SpeechRecognition =
  window.SpeechRecognition ||
  window.webkitSpeechRecognition;
 
 function startVoice(){
- if(!SpeechRecognitionAPI){
-   statusText.textContent="VOICE NOT SUPPORTED";
+
+ if(!SpeechRecognition){
+   statusText.textContent = "VOICE NOT SUPPORTED";
    return;
  }
 
- if(recognition){
-   try{recognition.abort()}catch(e){}
- }
+ const recognition = new SpeechRecognition();
 
- recognition=new SpeechRecognitionAPI();
- recognition.lang="hi-IN";
- recognition.continuous=false;
- recognition.interimResults=false;
+ recognition.lang = "hi-IN";
 
- recognition.onstart=()=>{
-   statusText.textContent="LISTENING BOSS...";
+ recognition.continuous = false;
+
+ recognition.interimResults = false;
+
+ recognition.onstart = function(){
+   statusText.textContent = "LISTENING BOSS...";
  };
 
- recognition.onresult=event=>{
-   const text=event.results[0][0].transcript;
+ recognition.onresult = function(event){
 
-   if(/hi jarvis|hey jarvis/i.test(text)){
-     speak("Yes Boss, I'm listening.");
+   const text = event.results[0][0].transcript;
+
+   if(/hi jarvis|hey jarvis|हाय जार्विस|हेलो जार्विस/i.test(text)){
+
+     jarvisSpeak("Yes Boss, I'm listening.");
+
      return;
    }
 
-   input.value=text;
+   input.value = text;
+
    sendMessage();
+
  };
 
- recognition.onerror=event=>{
-   statusText.textContent="VOICE ERROR: "+event.error;
+ recognition.onerror = function(event){
+
+   statusText.textContent = "VOICE ERROR: " + event.error;
+
  };
 
- recognition.onend=()=>{
-   if(!busy && statusText.textContent==="LISTENING BOSS..."){
-     statusText.textContent="SYSTEM ONLINE";
+ recognition.onend = function(){
+
+   if(!busy){
+     statusText.textContent = "SYSTEM ONLINE";
    }
+
  };
 
  try{
    recognition.start();
  }catch(error){
-   statusText.textContent="VOICE START ERROR";
+   statusText.textContent = "VOICE START ERROR";
  }
+
 }
 
-speechSynthesis.getVoices();
+// LOAD AVAILABLE VOICES
+
+if("speechSynthesis" in window){
+ speechSynthesis.getVoices();
+}
+
 </script>
 
 </body>
