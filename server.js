@@ -11,7 +11,9 @@ app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "index.html"));
 });
 
-app.post("/api/chat", async (req, res) => {
+app.get("/api/chat", (req, res) => {
+  res.send("JARVIS API ROUTE IS WORKING");
+});
   try {
     const question = req.body.message;
     const apiKey = process.env.OPENROUTER_API_KEY;
