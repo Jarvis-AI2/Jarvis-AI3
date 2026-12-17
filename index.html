@@ -1,23 +1,80 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JARVIS AI</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="container">
-  <div class="core">J</div>
-  <h1>JARVIS AI</h1>
-  <p>Your Personal AI Assistant</p>
-  <div id="status">SYSTEM READY</div>
-  <div id="reply">Hello! I am Jarvis. How can I help you?</div>
-  <input id="message" placeholder="Ask Jarvis anything...">
-  <button onclick="askJarvis()">SEND</button>
-  <button onclick="startVoice()">🎙 VOICE</button>
-</div>
-<script src="script.js"></script>
-</body>
-</html>
+<script>
+// JARVIS BILINGUAL VOICE SYSTEM
+
+let jarvisVoiceEnabled = true;
+let jarvisListening = false;
+
+function jarvisSpeak(message) {
+    if (!jarvisVoiceEnabled || !message) return;
+
+    window.speechSynthesis.cancel();
+
+    const speech = new SpeechSynthesisUtterance(message);
+    const voices = window.speechSynthesis.getVoices();
+
+    // Hindi and English voice selection
+    const isHindi = /[\u0900-\u097F]/.test(message);
+
+    speech.lang = isHindi ? "hi-IN" : "en-IN";
+    speech.rate = 1;
+    speech.pitch = 1;
+    speech.volume = 1;
+
+    const selectedVoice = voices.find(v =>
+        isHindi
+        ? v.lang.toLowerCase().startsWith("hi")
+        : v.lang.toLowerCase().startsWith("en-in")
+    );
+
+    if (selectedVoice) speech.voice = selectedVoice;
+
+    window.speechSynthesis.speak(speech);
+}
+
+// Wake-up response
+function jarvisWakeUp() {
+    jarvisSpeak("Yes Boss, I'm listening.");
+}
+
+// Speak any Jarvis reply
+function jarvisReply(text) {
+    jarvisSpeak(text);
+}
+
+// Voice recognition
+const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+let jarvisRecognition;
+
+if (SpeechRecognition) {
+    jarvisRecognition = new SpeechRecognition();
+    jarvisRecognition.lang = "en-IN";
+    jarvisRecognition.continuous = true;
+    jarvisRecognition.interimResults = false;
+
+    jarvisRecognition.onresult = function(event) {
+        const result =
+            event.results[event.results.length - 1][0].transcript;
+
+        if (/hi jarvis|hey jarvis/i.test(result)) {
+            jarvisWakeUp();
+        }
+    };
+}
+
+// Start wake word listening
+function startJarvisWakeWord() {
+    if (!jarvisRecognition || jarvisListening) return;
+
+    jarvisListening = true;
+
+    try {
+        jarvisRecognition.start();
+    } catch (error) {
+        console.log("Jarvis listening:", error);
+    }
+}
+</script>
